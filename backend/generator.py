@@ -44,8 +44,41 @@ async def generate_post_content(
         f"Write one ready-to-publish post following all Millet Mama rules. Output JSON only."
     )
 
+    nvidia_key = os.environ.get("NVIDIA_API_KEY", "").strip()
+    nvidia_base = os.environ.get("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1").strip().rstrip("/")
+    nvidia_model = os.environ.get("NVIDIA_LLM_MODEL", "minimaxai/minimax-m3.1-flash").strip()
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+
+    if nvidia_key:
+        try:
+            url = f"{nvidia_base}/chat/completions"
+            payload = {
+                "model": nvidia_model,
+                "messages": [
+                    {"role": "system", "content": BRAND_SYSTEM_PROMPT},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "temperature": 0.7,
+                "max_tokens": 600,
+            }
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                r = await client.post(url, headers={"Authorization": f"Bearer {nvidia_key}"}, json=payload)
+                if r.status_code == 200:
+                    raw_text = r.json()["choices"][0]["message"]["content"].strip()
+                    if raw_text.startswith("```"):
+                        raw_text = raw_text.split("```", 2)[1]
+                        if raw_text.startswith("json"):
+                            raw_text = raw_text[4:]
+                        raw_text = raw_text.rsplit("```", 1)[0].strip()
+                    parsed = json.loads(raw_text)
+                    return {
+                        "subject": parsed.get("subject", ""),
+                        "content": parsed.get("content", "").strip(),
+                        "provider": f"nvidia/{nvidia_model}",
+                    }
+        except Exception:
+            pass
 
     if gemini_key:
         try:

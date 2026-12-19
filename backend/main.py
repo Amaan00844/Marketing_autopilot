@@ -21,8 +21,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
 
 
+def _load_dotenv() -> None:
+    env_file = BASE_DIR / ".env"
+    if not env_file.exists():
+        return
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip())
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    _load_dotenv()
     init_db()
     stop_event = asyncio.Event()
     task = asyncio.create_task(scheduler_loop(stop_event, interval_seconds=10))
@@ -95,12 +108,20 @@ def api_bootstrap() -> Dict[str, Any]:
         channels = [dict(r) for r in conn.execute("SELECT * FROM channel_settings").fetchall()]
         for ch in channels:
             ch["configured"] = _is_channel_configured(ch["channel"])
+    ai_prov = "template-fallback"
+    if os.environ.get("NVIDIA_API_KEY"):
+        ai_prov = f"nvidia/{os.environ.get('NVIDIA_LLM_MODEL', 'minimaxai/minimax-m3.1-flash')}"
+    elif os.environ.get("GEMINI_API_KEY"):
+        ai_prov = "gemini"
+    elif os.environ.get("OPENAI_API_KEY"):
+        ai_prov = "openai"
+
     return {
         "pillars": pillars,
         "products": products,
         "topics": topics,
         "channels": channels,
-        "ai_provider": "gemini" if os.environ.get("GEMINI_API_KEY") else ("openai" if os.environ.get("OPENAI_API_KEY") else "template-fallback"),
+        "ai_provider": ai_prov,
     }
 
 
