@@ -63,7 +63,7 @@ async def _publish_telegram(content: str) -> Dict[str, Any]:
             retryable=False,
         )
     url = f"https://api.telegram.org/bot{token}/sendMessage"
-    async with httpx.AsyncClient(timeout=15.0) as client:
+    async with httpx.AsyncClient(timeout=15.0, trust_env=False) as client:
         r = await client.post(url, json={"chat_id": chat_id, "text": content})
         if r.status_code in (401, 403):
             raise PublishError(f"Telegram auth failed ({r.status_code}): {r.text[:200]}", http_status=r.status_code, retryable=False)
@@ -91,7 +91,7 @@ async def _publish_discord(content: str) -> Dict[str, Any]:
         )
     sep = "&" if "?" in webhook_url else "?"
     url = f"{webhook_url}{sep}wait=true"
-    async with httpx.AsyncClient(timeout=15.0) as client:
+    async with httpx.AsyncClient(timeout=15.0, trust_env=False) as client:
         r = await client.post(url, json={"content": content[:2000], "username": "Millet Mama Autopilot"})
         if r.status_code in (401, 403, 404):
             raise PublishError(f"Discord webhook invalid/revoked ({r.status_code}): {r.text[:200]}", http_status=r.status_code, retryable=False)
