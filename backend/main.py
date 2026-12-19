@@ -68,6 +68,11 @@ class ChannelSettingUpdate(BaseModel):
     simulate_error: Optional[str] = None
 
 
+class CopilotRequest(BaseModel):
+    prompt: str
+    scheduled_for: Optional[str] = None
+
+
 @app.get("/")
 def serve_index():
     idx = STATIC_DIR / "index.html"
@@ -363,6 +368,51 @@ def api_resolve_alert(alert_id: int) -> Dict[str, str]:
     with get_conn() as conn:
         conn.execute("UPDATE alerts SET resolved = 1 WHERE id = ?", (alert_id,))
     return {"status": "resolved"}
+
+
+@app.post("/api/copilot")
+async def api_copilot(req: CopilotRequest) -> Dict[str, Any]:
+    """Natural-language Marketing Copilot: infers channels, pillar, and product, then generates guarded drafts."""
+    text = req.prompt.lower()
+    channels = [c for c in ("telegram", "discord", "linkedin", "email", "instagram") if c in text]
+    if not channels:
+        channels = ["telegram", "discord"]
+
+    pillar = "Snack moments"
+    if any(w in text for w in ("launch", "offer", "cookie", "sankranti", "restock", "combo", "shipping")):
+        pillar = "Offers and launches"
+    elif any(w in text for w in ("founder", "story", "lesson", "dietitian", "startup", "retail")):
+        pillar = "Founder journey"
+    elif any(w in text for w in ("kitchen", "behind", "pack", "batch", "team")):
+        pillar = "Behind the scenes"
+    elif any(w in text for w in ("millet", "ragi", "jowar", "bajra", "label", "bake")):
+        pillar = "Millet 101"
+
+    product_sku = None
+    with get_conn() as conn:
+        for p in conn.execute("SELECT * FROM products").fetchall():
+            if any(tok in text for tok in p["name"].lower().split()[:2]):
+                product_sku = p["sku"]
+                break
+
+    from datetime import timedelta
+    from backend.db import now_ist
+    sched = req.scheduled_for or (now_ist() + timedelta(minutes=10)).isoformat(timespec="seconds")
+
+    gen_req = GenerateRequest(
+        topic=req.prompt.strip(),
+        pillar=pillar,
+        channels=channels,
+        product_sku=product_sku,
+        scheduled_for=sched,
+    )
+    res = await api_generate(gen_req)
+    return {
+        "inferred_pillar": pillar,
+        "inferred_channels": channels,
+        "inferred_product_sku": product_sku,
+        **res,
+    }
 
 
 if STATIC_DIR.exists():

@@ -92,3 +92,17 @@ def test_generate_schedule_idempotent_publish_and_failures():
         assert tick3["failed"] == 1
         an = client.get("/api/analytics").json()
         assert any("401" in a["message"] for a in an["alerts"])
+
+
+def test_copilot_endpoint():
+    with TestClient(app) as client:
+        res = client.post(
+            "/api/copilot",
+            json={"prompt": "Write a LinkedIn founder story about leaving my dietitian job"},
+        )
+        assert res.status_code == 200
+        data = res.json()
+        assert data["inferred_pillar"] == "Founder journey"
+        assert data["inferred_channels"] == ["linkedin"]
+        assert len(data["created"]) == 1
+        assert data["created"][0]["guardrail_passed"] == 1

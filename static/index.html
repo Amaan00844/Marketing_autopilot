@@ -1,64 +1,138 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Millet Mama — Marketing Autopilot</title>
+  <title>Millet Mama — Marketing Copilot</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body {
+      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.13), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(20, 184, 166, 0.12), transparent 34%),
+        radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.08), transparent 40%),
+        #F8FAFC;
+      color: #0F172A;
+    }
+    .copilot-orb {
+      background: conic-gradient(from 140deg, #2563EB, #0EA5E9, #14B8A6, #8B5CF6, #2563EB);
+      box-shadow: 0 6px 20px -4px rgba(37, 99, 235, 0.45);
+    }
+    .copilot-glass {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+    }
+    .copilot-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .copilot-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px -10px rgba(37, 99, 235, 0.14);
+      border-color: rgba(14, 165, 233, 0.45);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeUp 0.4s ease-out both; }
   </style>
 </head>
-<body class="bg-stone-950 text-stone-100 min-h-screen">
-  <header class="border-b border-stone-800 bg-stone-900/90 backdrop-blur sticky top-0 z-30">
+<body class="min-h-screen flex flex-col">
+
+  <!-- Copilot Top Bar -->
+  <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 font-bold text-lg">🌾</div>
+        <div class="w-9 h-9 rounded-full copilot-orb flex items-center justify-center text-white text-base font-bold">✦</div>
         <div>
-          <h1 class="text-base sm:text-lg font-semibold text-white">Millet Mama — Marketing Autopilot</h1>
-          <p class="text-xs text-stone-400" id="header-meta">Loading workspace...</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-semibold text-slate-900 tracking-tight">Millet Mama Copilot</h1>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-700 border border-sky-200">Autopilot</span>
+          </div>
+          <p class="text-[11px] text-slate-500" id="header-meta">Loading workspace...</p>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="switchTab('calendar')" id="tab-calendar" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-600 text-white">Calendar</button>
-        <button onclick="switchTab('generate')" id="tab-generate" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-800 text-stone-300 hover:bg-stone-700">Generate &amp; Schedule</button>
-        <button onclick="switchTab('queue')" id="tab-queue" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-800 text-stone-300 hover:bg-stone-700">Queue &amp; Logs</button>
-        <button onclick="switchTab('analytics')" id="tab-analytics" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-800 text-stone-300 hover:bg-stone-700">Analytics &amp; Channels</button>
-        <button onclick="runSchedulerNow()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white">Run Scheduler Now</button>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="switchTab('calendar')" id="tab-calendar" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-sm transition">Calendar</button>
+        <button onclick="switchTab('generate')" id="tab-generate" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition">Studio</button>
+        <button onclick="switchTab('queue')" id="tab-queue" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition">Queue &amp; Logs</button>
+        <button onclick="switchTab('analytics')" id="tab-analytics" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition">Analytics &amp; Channels</button>
+        <button onclick="runSchedulerNow()" class="ml-1 px-4 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 text-white shadow-sm transition">
+          ▶ Run Scheduler
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6 flex-1">
+
     <!-- Alerts Banner -->
     <div id="alerts-banner" class="hidden space-y-2"></div>
 
+    <!-- Copilot Command Bar (Always visible on Calendar & Studio) -->
+    <section id="copilot-bar" class="copilot-glass rounded-3xl p-5 space-y-3 animate-fade">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full copilot-orb inline-flex items-center justify-center text-white text-xs">✦</span>
+          <span class="text-sm font-semibold text-slate-800">Ask Millet Mama Copilot</span>
+        </div>
+        <span class="text-[11px] text-slate-400">Checked against <code>brand_voice.md</code> hard rules</span>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="copilot-input" type="text"
+          placeholder="e.g. Draft a Telegram and LinkedIn post for Ragi Choco Cookies launching 15 Jan..."
+          onkeydown="if(event.key==='Enter') runCopilot()"
+          class="flex-1 bg-white border border-slate-300 rounded-2xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10" />
+        <button onclick="runCopilot()" class="px-5 py-2.5 rounded-2xl text-xs font-semibold bg-gradient-to-r from-blue-600 via-sky-500 to-teal-500 hover:opacity-95 text-white shadow-md transition shrink-0">
+          ✦ Generate &amp; Schedule
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-2 text-[11px]">
+        <button onclick="usePrompt('Write a Telegram and Discord post about the 4pm desk slump with Ragi Chips')" class="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-sky-400 text-slate-600 transition">✨ 4pm Desk Slump (Telegram + Discord)</button>
+        <button onclick="usePrompt('Write a LinkedIn founder story about leaving my dietitian job to start Millet Mama')" class="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-sky-400 text-slate-600 transition">✨ Founder Story (LinkedIn)</button>
+        <button onclick="usePrompt('Draft an email newsletter launching Ragi Choco Cookies on 15 Jan')" class="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-sky-400 text-slate-600 transition">✨ Cookie Launch Newsletter (Email)</button>
+      </div>
+      <div id="copilot-reply" class="hidden pt-2 border-t border-slate-200/80 space-y-2 text-xs"></div>
+    </section>
+
     <!-- TAB 1: CALENDAR / MONTH AT A GLANCE -->
-    <section id="view-calendar" class="space-y-6">
+    <section id="view-calendar" class="space-y-6 animate-fade">
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="bg-stone-900 border border-stone-800 rounded-xl p-4">
-          <div class="text-xs text-stone-400">Published</div>
-          <div class="text-2xl font-bold text-emerald-400 mt-1" id="stat-published">0</div>
+        <div class="copilot-glass rounded-2xl p-4 copilot-card">
+          <div class="text-xs font-medium text-slate-500">Published</div>
+          <div class="text-2xl font-bold text-emerald-600 mt-1" id="stat-published">0</div>
         </div>
-        <div class="bg-stone-900 border border-stone-800 rounded-xl p-4">
-          <div class="text-xs text-stone-400">Scheduled (Approved)</div>
-          <div class="text-2xl font-bold text-amber-300 mt-1" id="stat-approved">0</div>
+        <div class="copilot-glass rounded-2xl p-4 copilot-card">
+          <div class="text-xs font-medium text-slate-500">Scheduled (Approved)</div>
+          <div class="text-2xl font-bold text-blue-600 mt-1" id="stat-approved">0</div>
         </div>
-        <div class="bg-stone-900 border border-stone-800 rounded-xl p-4">
-          <div class="text-xs text-stone-400">Needs Review</div>
-          <div class="text-2xl font-bold text-sky-400 mt-1" id="stat-pending">0</div>
+        <div class="copilot-glass rounded-2xl p-4 copilot-card">
+          <div class="text-xs font-medium text-slate-500">Needs Review</div>
+          <div class="text-2xl font-bold text-amber-600 mt-1" id="stat-pending">0</div>
         </div>
-        <div class="bg-stone-900 border border-stone-800 rounded-xl p-4">
-          <div class="text-xs text-stone-400">Failed / Retrying</div>
-          <div class="text-2xl font-bold text-rose-400 mt-1" id="stat-failed">0</div>
+        <div class="copilot-glass rounded-2xl p-4 copilot-card">
+          <div class="text-xs font-medium text-slate-500">Failed / Retrying</div>
+          <div class="text-2xl font-bold text-rose-600 mt-1" id="stat-failed">0</div>
         </div>
       </div>
 
-      <div class="bg-stone-900 border border-stone-800 rounded-xl p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Content Schedule (This Week &amp; Month)</h2>
+      <!-- Month Grid + Timeline Toggle -->
+      <div class="copilot-glass rounded-3xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900" id="cal-month-title">Month at a Glance</h2>
+            <p class="text-xs text-slate-500">All scheduled &amp; published posts across channels</p>
+          </div>
           <div class="flex items-center gap-2">
-            <select id="cal-channel-filter" onchange="renderPosts()" class="bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-xs text-stone-200">
+            <div class="inline-flex rounded-full bg-slate-100 p-0.5 text-xs">
+              <button onclick="setCalMode('grid')" id="mode-grid" class="px-3 py-1 rounded-full bg-white text-slate-900 font-semibold shadow-sm">Month Grid</button>
+              <button onclick="setCalMode('list')" id="mode-list" class="px-3 py-1 rounded-full text-slate-600 font-medium">Feed</button>
+            </div>
+            <select id="cal-channel-filter" onchange="renderPosts()" class="bg-white border border-slate-200 rounded-full px-3 py-1.5 text-xs text-slate-700">
               <option value="">All Channels</option>
               <option value="telegram">Telegram</option>
               <option value="discord">Discord</option>
@@ -66,99 +140,100 @@
               <option value="linkedin">LinkedIn</option>
               <option value="instagram">Instagram</option>
             </select>
-            <button onclick="switchTab('generate')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-600 hover:bg-amber-500 text-white">+ New Post</button>
           </div>
         </div>
-        <div id="calendar-list" class="space-y-3"></div>
+
+        <div id="calendar-grid" class="grid grid-cols-7 gap-2 text-xs"></div>
+        <div id="calendar-list" class="hidden space-y-3"></div>
       </div>
     </section>
 
-    <!-- TAB 2: GENERATE & SCHEDULE -->
-    <section id="view-generate" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="bg-stone-900 border border-stone-800 rounded-xl p-5 space-y-4">
-        <h2 class="text-sm font-semibold text-white uppercase tracking-wider">1. Add or Pick a Topic</h2>
-        <div class="space-y-2 border-b border-stone-800 pb-4">
-          <input id="new-topic-text" type="text" placeholder="Add new topic (e.g. Why ragi cookies pair with chai)" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-2 text-xs text-white" />
+    <!-- TAB 2: STUDIO (GENERATE & SCHEDULE) -->
+    <section id="view-generate" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade">
+      <div class="copilot-glass rounded-3xl p-5 space-y-4">
+        <h2 class="text-sm font-semibold text-slate-900">1. Topic &amp; Channel Studio</h2>
+        <div class="space-y-2 border-b border-slate-200 pb-4">
+          <input id="new-topic-text" type="text" placeholder="Add new topic (e.g. Why ragi cookies pair with chai)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
           <div class="flex gap-2">
-            <select id="new-topic-pillar" class="flex-1 bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-xs text-stone-200"></select>
-            <button onclick="addTopic()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-700 hover:bg-stone-600 text-white">Add Topic</button>
+            <select id="new-topic-pillar" class="flex-1 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-700"></select>
+            <button onclick="addTopic()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white">Add</button>
           </div>
         </div>
-        <div class="space-y-2">
-          <label class="block text-xs text-stone-400">Select Topic (30+ ideas)</label>
-          <select id="gen-topic-select" onchange="onTopicSelect()" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-2 text-xs text-white"></select>
+        <div class="space-y-1.5">
+          <label class="block text-xs font-medium text-slate-600">Select Topic (30+ ideas)</label>
+          <select id="gen-topic-select" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800"></select>
         </div>
-        <div class="space-y-2">
-          <label class="block text-xs text-stone-400">Featured Product (Optional)</label>
-          <select id="gen-product-select" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-2 text-xs text-white">
+        <div class="space-y-1.5">
+          <label class="block text-xs font-medium text-slate-600">Featured Product (Optional)</label>
+          <select id="gen-product-select" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
             <option value="">None / General</option>
           </select>
         </div>
-        <div class="space-y-2">
-          <label class="block text-xs text-stone-400">Target Channels</label>
+        <div class="space-y-1.5">
+          <label class="block text-xs font-medium text-slate-600">Target Channels</label>
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <label class="flex items-center gap-2 bg-stone-950 p-2 rounded border border-stone-800"><input type="checkbox" class="gen-ch" value="telegram" checked /> Telegram</label>
-            <label class="flex items-center gap-2 bg-stone-950 p-2 rounded border border-stone-800"><input type="checkbox" class="gen-ch" value="discord" checked /> Discord</label>
-            <label class="flex items-center gap-2 bg-stone-950 p-2 rounded border border-stone-800"><input type="checkbox" class="gen-ch" value="linkedin" /> LinkedIn</label>
-            <label class="flex items-center gap-2 bg-stone-950 p-2 rounded border border-stone-800"><input type="checkbox" class="gen-ch" value="email" /> Email</label>
-            <label class="flex items-center gap-2 bg-stone-950 p-2 rounded border border-stone-800"><input type="checkbox" class="gen-ch" value="instagram" /> Instagram</label>
+            <label class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200"><input type="checkbox" class="gen-ch" value="telegram" checked /> Telegram</label>
+            <label class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200"><input type="checkbox" class="gen-ch" value="discord" checked /> Discord</label>
+            <label class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200"><input type="checkbox" class="gen-ch" value="linkedin" /> LinkedIn</label>
+            <label class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200"><input type="checkbox" class="gen-ch" value="email" /> Email</label>
+            <label class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200"><input type="checkbox" class="gen-ch" value="instagram" /> Instagram</label>
           </div>
         </div>
-        <div class="space-y-2">
+        <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <label class="text-xs text-stone-400">Schedule For (IST)</label>
+            <label class="text-xs font-medium text-slate-600">Schedule For (IST)</label>
             <div class="flex gap-1.5">
-              <button type="button" onclick="setScheduleOffset(1)" class="text-[11px] px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-amber-300">+1m</button>
-              <button type="button" onclick="setScheduleOffset(10)" class="text-[11px] px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-amber-300">+10m</button>
+              <button type="button" onclick="setScheduleOffset(1)" class="text-[11px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 font-semibold">+1m</button>
+              <button type="button" onclick="setScheduleOffset(10)" class="text-[11px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 font-semibold">+10m</button>
             </div>
           </div>
-          <input id="gen-schedule" type="datetime-local" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-2 text-xs text-white" />
+          <input id="gen-schedule" type="datetime-local" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
         </div>
-        <button onclick="generatePosts()" class="w-full py-2.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white">Generate On-Brand Content</button>
+        <button onclick="generatePosts()" class="w-full py-2.5 rounded-2xl text-xs font-semibold bg-gradient-to-r from-blue-600 to-teal-500 hover:opacity-95 text-white shadow">✦ Generate On-Brand Content</button>
       </div>
 
-      <div class="lg:col-span-2 bg-stone-900 border border-stone-800 rounded-xl p-5 space-y-4">
-        <h2 class="text-sm font-semibold text-white uppercase tracking-wider">2. Generated Drafts &amp; Brand Guardrails</h2>
-        <div id="gen-results" class="space-y-4 text-xs text-stone-400">Select a topic and click Generate to create channel-tailored drafts checked against <code>brand_voice.md</code>.</div>
+      <div class="lg:col-span-2 copilot-glass rounded-3xl p-5 space-y-4">
+        <h2 class="text-sm font-semibold text-slate-900">2. Generated Drafts &amp; Brand Guardrails</h2>
+        <div id="gen-results" class="space-y-4 text-xs text-slate-500">Select a topic and click Generate to create channel-tailored drafts checked against <code>brand_voice.md</code>.</div>
       </div>
     </section>
 
     <!-- TAB 3: QUEUE & LOGS -->
-    <section id="view-queue" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="bg-stone-900 border border-stone-800 rounded-xl p-5 space-y-4">
-        <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Approval &amp; Retry Queue</h2>
+    <section id="view-queue" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6 animate-fade">
+      <div class="copilot-glass rounded-3xl p-5 space-y-4">
+        <h2 class="text-sm font-semibold text-slate-900">Approval &amp; Retry Queue</h2>
         <div id="queue-list" class="space-y-3"></div>
       </div>
-      <div class="bg-stone-900 border border-stone-800 rounded-xl p-5 space-y-4">
-        <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Publish Execution Logs</h2>
+      <div class="copilot-glass rounded-3xl p-5 space-y-4">
+        <h2 class="text-sm font-semibold text-slate-900">Publish Execution Logs</h2>
         <div id="logs-list" class="space-y-2 text-xs font-mono max-h-[540px] overflow-y-auto"></div>
       </div>
     </section>
 
     <!-- TAB 4: ANALYTICS & CHANNELS -->
-    <section id="view-analytics" class="hidden space-y-6">
+    <section id="view-analytics" class="hidden space-y-6 animate-fade">
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-stone-900 border border-stone-800 rounded-xl p-4">
-          <div class="text-xs text-stone-400">Total Impressions</div>
-          <div class="text-2xl font-bold text-white mt-1" id="an-imp">0</div>
+        <div class="copilot-glass rounded-2xl p-4 copilot-card">
+          <div class="text-xs text-slate-500">Total Impressions</div>
+          <div class="text-2xl font-bold text-slate-900 mt-1" id="an-imp">0</div>
         </div>
-        <div class="bg-stone-900 border border-stone-800 rounded-xl p-4">
-          <div class="text-xs text-stone-400">Total Likes / Reactions</div>
-          <div class="text-2xl font-bold text-amber-300 mt-1" id="an-likes">0</div>
+        <div class="copilot-glass rounded-2xl p-4 copilot-card">
+          <div class="text-xs text-slate-500">Total Likes / Reactions</div>
+          <div class="text-2xl font-bold text-blue-600 mt-1" id="an-likes">0</div>
         </div>
-        <div class="bg-stone-900 border border-stone-800 rounded-xl p-4">
-          <div class="text-xs text-stone-400">Total Link Clicks</div>
-          <div class="text-2xl font-bold text-emerald-400 mt-1" id="an-clicks">0</div>
+        <div class="copilot-glass rounded-2xl p-4 copilot-card">
+          <div class="text-xs text-slate-500">Total Link Clicks</div>
+          <div class="text-2xl font-bold text-teal-600 mt-1" id="an-clicks">0</div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-stone-900 border border-stone-800 rounded-xl p-5 space-y-3">
-          <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Content Pillar Mix vs. Target</h2>
+        <div class="copilot-glass rounded-3xl p-5 space-y-3">
+          <h2 class="text-sm font-semibold text-slate-900">Content Pillar Mix vs. Target</h2>
           <div id="pillar-mix" class="space-y-2 text-xs"></div>
         </div>
-        <div class="bg-stone-900 border border-stone-800 rounded-xl p-5 space-y-3">
-          <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Channel APIs &amp; Failure Simulation</h2>
+        <div class="copilot-glass rounded-3xl p-5 space-y-3">
+          <h2 class="text-sm font-semibold text-slate-900">Channel APIs &amp; Failure Simulation</h2>
           <div id="channel-settings" class="space-y-3 text-xs"></div>
         </div>
       </div>
@@ -169,6 +244,15 @@
     let bootstrapData = null;
     let allPosts = [];
     let analyticsData = null;
+    let calMode = 'grid';
+
+    function setCalMode(m) {
+      calMode = m;
+      document.getElementById('calendar-grid').classList.toggle('hidden', m !== 'grid');
+      document.getElementById('calendar-list').classList.toggle('hidden', m !== 'list');
+      document.getElementById('mode-grid').className = m === 'grid' ? 'px-3 py-1 rounded-full bg-white text-slate-900 font-semibold shadow-sm' : 'px-3 py-1 rounded-full text-slate-600 font-medium';
+      document.getElementById('mode-list').className = m === 'list' ? 'px-3 py-1 rounded-full bg-white text-slate-900 font-semibold shadow-sm' : 'px-3 py-1 rounded-full text-slate-600 font-medium';
+    }
 
     function setScheduleOffset(mins) {
       const d = new Date(Date.now() + mins * 60000);
@@ -177,12 +261,47 @@
       document.getElementById('gen-schedule').value = local;
     }
 
+    function usePrompt(txt) {
+      document.getElementById('copilot-input').value = txt;
+      document.getElementById('copilot-input').focus();
+    }
+
+    async function runCopilot() {
+      const prompt = document.getElementById('copilot-input').value.trim();
+      if (!prompt) return;
+      const box = document.getElementById('copilot-reply');
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="text-blue-600 font-medium">✦ Copilot is drafting on-brand posts and checking brand_voice.md...</div>';
+      const res = await fetch('/api/copilot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt }),
+      });
+      const data = await res.json();
+      box.innerHTML = `
+        <div class="text-slate-600">Detected Pillar: <strong>${data.inferred_pillar}</strong> • Channels: <strong>${data.inferred_channels.join(', ')}</strong></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
+          ${data.created.map(p => `
+            <div class="p-3 rounded-2xl bg-white border border-slate-200 space-y-1.5">
+              <div class="flex justify-between items-center">
+                <span class="uppercase font-bold text-blue-600">${p.channel}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${p.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${p.status}</span>
+              </div>
+              ${p.subject ? `<div class="font-semibold text-slate-800">${p.subject}</div>` : ''}
+              <p class="text-slate-600 whitespace-pre-line">${p.content}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      await refreshAll();
+    }
+
     function switchTab(name) {
       ['calendar', 'generate', 'queue', 'analytics'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== name);
         document.getElementById('tab-' + t).className = t === name
-          ? 'px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-600 text-white'
-          : 'px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-800 text-stone-300 hover:bg-stone-700';
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-sm transition'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition';
       });
       refreshAll();
     }
@@ -222,17 +341,17 @@
       }
 
       document.getElementById('channel-settings').innerHTML = bootstrapData.channels.map(ch => `
-        <div class="p-3 rounded-lg bg-stone-950 border border-stone-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="p-3 rounded-2xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="font-semibold text-white">${ch.display_name}</div>
-            <div class="text-[11px] ${ch.configured ? 'text-emerald-400' : 'text-stone-500'}">${ch.configured ? 'API Key/Webhook Configured' : 'Env var not set (will fail if published)'}</div>
+            <div class="font-semibold text-slate-900">${ch.display_name}</div>
+            <div class="text-[11px] ${ch.configured ? 'text-emerald-600' : 'text-slate-400'}">${ch.configured ? '✓ API Key/Webhook Configured' : 'Env var not set (will fail if published)'}</div>
           </div>
           <div class="flex items-center gap-3">
-            <label class="flex items-center gap-1.5 text-stone-300">
+            <label class="flex items-center gap-1.5 text-slate-700">
               <input type="checkbox" ${ch.auto_approve_low_risk ? 'checked' : ''} onchange="updateChannel('${ch.channel}', {auto_approve_low_risk: this.checked})" />
-              Auto-approve low-risk
+              Auto-approve
             </label>
-            <select onchange="updateChannel('${ch.channel}', {simulate_error: this.value})" class="bg-stone-900 border border-stone-700 rounded px-2 py-1 text-[11px] text-stone-200">
+            <select onchange="updateChannel('${ch.channel}', {simulate_error: this.value})" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[11px] text-slate-700">
               <option value="" ${!ch.simulate_error ? 'selected' : ''}>Normal Mode</option>
               <option value="401_TOKEN_EXPIRED" ${ch.simulate_error === '401_TOKEN_EXPIRED' ? 'selected' : ''}>Simulate 401 Token Expired</option>
               <option value="503_PLATFORM_ERROR" ${ch.simulate_error === '503_PLATFORM_ERROR' ? 'selected' : ''}>Simulate 503 Platform Error</option>
@@ -251,55 +370,95 @@
       document.getElementById('stat-failed').textContent = (st.FAILED || 0) + (st.RETRY_WAIT || 0);
 
       const badge = {
-        PUBLISHED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-        APPROVED: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-        PENDING_APPROVAL: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-        RETRY_WAIT: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
-        FAILED: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        PUBLISHED: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+        APPROVED: 'bg-blue-100 text-blue-700 border-blue-200',
+        PENDING_APPROVAL: 'bg-amber-100 text-amber-800 border-amber-200',
+        RETRY_WAIT: 'bg-orange-100 text-orange-800 border-orange-200',
+        FAILED: 'bg-rose-100 text-rose-700 border-rose-200',
       };
 
       const filtered = allPosts.filter(p => !chFilter || p.channel === chFilter);
+
+      // Render Month Calendar Grid
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      document.getElementById('cal-month-title').textContent = now.toLocaleString('en-US', { month: 'long', year: 'numeric' }) + ' — Month at a Glance';
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const byDay = {};
+      filtered.forEach(p => {
+        const d = new Date(p.scheduled_for);
+        if (d.getFullYear() === year && d.getMonth() === month) {
+          const day = d.getDate();
+          if (!byDay[day]) byDay[day] = [];
+          byDay[day].push(p);
+        }
+      });
+
+      const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+        .map(d => `<div class="text-center font-semibold text-slate-400 py-1">${d}</div>`).join('');
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += `<div class="min-h-[86px] rounded-xl bg-slate-50/60"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isToday = d === now.getDate();
+        const items = byDay[d] || [];
+        cells += `
+          <div class="min-h-[86px] rounded-xl p-1.5 bg-white border ${isToday ? 'border-blue-500 ring-2 ring-blue-500/15' : 'border-slate-200/80'} flex flex-col gap-1">
+            <div class="text-[11px] font-semibold ${isToday ? 'text-blue-600' : 'text-slate-500'}">${d}</div>
+            ${items.slice(0, 3).map(p => `
+              <div class="px-1.5 py-0.5 rounded text-[10px] font-medium truncate border ${badge[p.status] || ''}" title="${p.channel}: ${p.content}">
+                ${p.channel.slice(0,2).toUpperCase()} • ${p.pillar}
+              </div>
+            `).join('')}
+            ${items.length > 3 ? `<div class="text-[10px] text-slate-400">+${items.length - 3} more</div>` : ''}
+          </div>
+        `;
+      }
+      document.getElementById('calendar-grid').innerHTML = dayHeaders + cells;
+
+      // Render List View
       document.getElementById('calendar-list').innerHTML = filtered.map(p => `
-        <div class="p-4 rounded-xl bg-stone-950 border border-stone-800 space-y-2">
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-2 copilot-card">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 text-xs">
-              <span class="px-2 py-0.5 rounded border font-semibold text-[10px] ${badge[p.status] || ''}">${p.status}</span>
-              <span class="uppercase font-mono text-amber-300">${p.channel}</span>
-              <span class="text-stone-400">• ${p.pillar}</span>
-              ${p.auto_approved ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-stone-300">Auto-Approved</span>' : ''}
+              <span class="px-2.5 py-0.5 rounded-full border font-semibold text-[10px] ${badge[p.status] || ''}">${p.status}</span>
+              <span class="uppercase font-mono font-bold text-blue-600">${p.channel}</span>
+              <span class="text-slate-500">• ${p.pillar}</span>
+              ${p.auto_approved ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Auto-Approved</span>' : ''}
             </div>
-            <div class="text-xs text-stone-400">Scheduled: <span class="text-stone-200">${p.scheduled_for.replace('T', ' ')}</span></div>
+            <div class="text-xs text-slate-500">Scheduled: <span class="text-slate-800 font-medium">${p.scheduled_for.replace('T', ' ')}</span></div>
           </div>
-          ${p.subject ? `<div class="text-xs font-semibold text-white">Subject: ${p.subject}</div>` : ''}
-          <p class="text-xs text-stone-300 whitespace-pre-line">${p.content}</p>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-stone-400">
+          ${p.subject ? `<div class="text-xs font-semibold text-slate-900">Subject: ${p.subject}</div>` : ''}
+          <p class="text-xs text-slate-600 whitespace-pre-line">${p.content}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
             <div>
-              ${p.external_post_id ? `<span class="text-emerald-400">Published ID: ${p.external_post_id}</span>` : ''}
-              ${p.last_error ? `<span class="text-rose-400">Error: ${p.last_error}</span>` : ''}
+              ${p.external_post_id ? `<span class="text-emerald-600 font-medium">Published ID: ${p.external_post_id}</span>` : ''}
+              ${p.last_error ? `<span class="text-rose-600 font-medium">Error: ${p.last_error}</span>` : ''}
             </div>
             <div class="flex gap-2">
-              ${p.status === 'PENDING_APPROVAL' ? `<button onclick="approvePost(${p.id})" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white">Approve</button>` : ''}
-              ${p.status === 'FAILED' ? `<button onclick="retryPost(${p.id})" class="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white">Retry</button>` : ''}
+              ${p.status === 'PENDING_APPROVAL' ? `<button onclick="approvePost(${p.id})" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Approve</button>` : ''}
+              ${p.status === 'FAILED' ? `<button onclick="retryPost(${p.id})" class="px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-semibold">Retry</button>` : ''}
             </div>
           </div>
         </div>
-      `).join('') || '<div class="text-xs text-stone-500">No posts match this filter.</div>';
+      `).join('') || '<div class="text-xs text-slate-400">No posts match this filter.</div>';
 
       const queuePosts = allPosts.filter(p => ['PENDING_APPROVAL', 'FAILED', 'RETRY_WAIT'].includes(p.status));
       document.getElementById('queue-list').innerHTML = queuePosts.map(p => `
-        <div class="p-3 rounded-lg bg-stone-950 border border-stone-800 space-y-2 text-xs">
-          <div class="flex justify-between">
-            <span class="font-semibold text-white uppercase">${p.channel} • #${p.id}</span>
-            <span class="px-2 py-0.5 rounded border text-[10px] ${badge[p.status] || ''}">${p.status}</span>
+        <div class="p-3 rounded-2xl bg-white border border-slate-200 space-y-2 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-slate-900 uppercase">${p.channel} • #${p.id}</span>
+            <span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold ${badge[p.status] || ''}">${p.status}</span>
           </div>
-          <textarea id="edit-content-${p.id}" rows="3" class="w-full bg-stone-900 border border-stone-700 rounded p-2 text-xs text-stone-200">${p.content}</textarea>
-          ${p.last_error ? `<div class="text-rose-400">${p.last_error}</div>` : ''}
+          <textarea id="edit-content-${p.id}" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs text-slate-800">${p.content}</textarea>
+          ${p.last_error ? `<div class="text-rose-600">${p.last_error}</div>` : ''}
           <div class="flex gap-2">
-            <button onclick="saveEdit(${p.id})" class="px-2.5 py-1 rounded bg-stone-700 hover:bg-stone-600 text-white">Save Edit</button>
-            <button onclick="approvePost(${p.id})" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white">Approve &amp; Schedule</button>
+            <button onclick="saveEdit(${p.id})" class="px-3 py-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold">Save Edit</button>
+            <button onclick="approvePost(${p.id})" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Approve &amp; Schedule</button>
           </div>
         </div>
-      `).join('') || '<div class="text-xs text-stone-500">Queue is clear!</div>';
+      `).join('') || '<div class="text-xs text-slate-400">Queue is clear!</div>';
     }
 
     function renderAnalytics() {
@@ -308,27 +467,27 @@
       document.getElementById('an-clicks').textContent = analyticsData.total_clicks.toLocaleString();
 
       document.getElementById('pillar-mix').innerHTML = analyticsData.pillar_mix.map(m => `
-        <div class="p-2.5 rounded bg-stone-950 border border-stone-800 flex justify-between items-center">
-          <span class="text-stone-200">${m.pillar}</span>
-          <span class="text-amber-300">${m.actual_count} posts (${m.actual_pct}% vs target ${m.target_share})</span>
+        <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex justify-between items-center">
+          <span class="text-slate-800 font-medium">${m.pillar}</span>
+          <span class="text-blue-600 font-semibold">${m.actual_count} posts (${m.actual_pct}% vs target ${m.target_share})</span>
         </div>
       `).join('');
 
       document.getElementById('logs-list').innerHTML = analyticsData.recent_logs.map(l => `
-        <div class="p-2 rounded bg-stone-950 border border-stone-800">
-          <span class="${l.status === 'SUCCESS' ? 'text-emerald-400' : 'text-rose-400'}">[${l.status}]</span>
+        <div class="p-2 rounded-xl bg-white border border-slate-200">
+          <span class="${l.status === 'SUCCESS' ? 'text-emerald-600 font-semibold' : 'text-rose-600 font-semibold'}">[${l.status}]</span>
           Post #${l.post_id} (${l.channel}, attempt ${l.attempt}) • HTTP ${l.http_status} — ${l.message}
         </div>
-      `).join('') || '<div class="text-stone-500">No publish logs yet.</div>';
+      `).join('') || '<div class="text-slate-400">No publish logs yet.</div>';
 
       const unresolved = (analyticsData.alerts || []).filter(a => !a.resolved);
       const banner = document.getElementById('alerts-banner');
       if (unresolved.length) {
         banner.classList.remove('hidden');
         banner.innerHTML = unresolved.map(a => `
-          <div class="p-3 rounded-xl bg-rose-950/60 border border-rose-700 flex items-center justify-between gap-3 text-xs">
-            <div><strong class="text-rose-200">⚠️ ${a.title}:</strong> <span class="text-rose-100">${a.message}</span></div>
-            <button onclick="resolveAlert(${a.id})" class="px-2.5 py-1 rounded bg-rose-800 hover:bg-rose-700 text-white shrink-0">Dismiss</button>
+          <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-3 text-xs">
+            <div><strong class="text-rose-800">⚠️ ${a.title}:</strong> <span class="text-rose-700">${a.message}</span></div>
+            <button onclick="resolveAlert(${a.id})" class="px-3 py-1 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-semibold shrink-0">Dismiss</button>
           </div>
         `).join('');
       } else {
@@ -361,7 +520,7 @@
       const scheduled_for = schedVal ? schedVal + ':00+05:30' : new Date(Date.now() + 600000).toISOString();
 
       if (!channels.length) return alert('Select at least one channel.');
-      document.getElementById('gen-results').innerHTML = '<div class="text-amber-300">Generating on-brand content & checking brand_voice.md guardrails...</div>';
+      document.getElementById('gen-results').innerHTML = '<div class="text-blue-600 font-medium">✦ Generating on-brand content & checking brand_voice.md guardrails...</div>';
 
       const res = await fetch('/api/generate', {
         method: 'POST',
@@ -372,15 +531,15 @@
       document.getElementById('gen-results').innerHTML = data.created.map(p => {
         const g = JSON.parse(p.guardrail_issues_json);
         return `
-          <div class="p-4 rounded-xl bg-stone-950 border border-stone-800 space-y-2">
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
             <div class="flex justify-between items-center">
-              <span class="uppercase font-semibold text-amber-300">${p.channel} (${p.provider})</span>
-              <span class="text-[11px] ${g.passed ? 'text-emerald-400' : 'text-rose-400'}">${g.passed ? '✓ Guardrails Passed' : '✗ Blocked'} • Risk: ${p.risk_level} • Status: ${p.status}</span>
+              <span class="uppercase font-bold text-blue-600">${p.channel} (${p.provider})</span>
+              <span class="text-[11px] font-semibold ${g.passed ? 'text-emerald-600' : 'text-rose-600'}">${g.passed ? '✓ Guardrails Passed' : '✗ Blocked'} • Risk: ${p.risk_level} • ${p.status}</span>
             </div>
-            ${p.subject ? `<div class="font-semibold text-white">Subject: ${p.subject}</div>` : ''}
-            <p class="text-stone-200 whitespace-pre-line">${p.content}</p>
-            ${g.warnings.length ? `<div class="text-amber-400">Warnings: ${g.warnings.join('; ')}</div>` : ''}
-            ${g.hard_violations.length ? `<div class="text-rose-400">Violations: ${g.hard_violations.join('; ')}</div>` : ''}
+            ${p.subject ? `<div class="font-semibold text-slate-900">Subject: ${p.subject}</div>` : ''}
+            <p class="text-slate-700 whitespace-pre-line">${p.content}</p>
+            ${g.warnings.length ? `<div class="text-amber-600">Warnings: ${g.warnings.join('; ')}</div>` : ''}
+            ${g.hard_violations.length ? `<div class="text-rose-600">Violations: ${g.hard_violations.join('; ')}</div>` : ''}
           </div>
         `;
       }).join('');
