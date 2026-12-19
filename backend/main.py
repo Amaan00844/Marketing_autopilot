@@ -164,14 +164,20 @@ async def api_generate(req: GenerateRequest) -> Dict[str, Any]:
                 product = dict(row)
                 sweetened_with = product["sweetened_with"]
 
+    gens = await asyncio.gather(
+        *[
+            generate_post_content(
+                topic=req.topic,
+                pillar=req.pillar,
+                channel=ch,
+                product=product,
+            )
+            for ch in req.channels
+        ]
+    )
+
     created_posts = []
-    for ch in req.channels:
-        gen = await generate_post_content(
-            topic=req.topic,
-            pillar=req.pillar,
-            channel=ch,
-            product=product,
-        )
+    for ch, gen in zip(req.channels, gens):
         guard = check_brand_guardrails(
             content=gen["content"],
             channel=ch,

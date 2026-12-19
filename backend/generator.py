@@ -88,6 +88,7 @@ async def generate_post_content(
                         ],
                         "temperature": 0.7,
                         "max_tokens": 1200,
+                        "chat_template_kwargs": {"thinking": False},
                     }
                     r = await client.post(url, headers={"Authorization": f"Bearer {nvidia_key}"}, json=payload)
                     if r.status_code == 200:
