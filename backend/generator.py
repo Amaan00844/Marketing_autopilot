@@ -27,6 +27,28 @@ Channel formats:
 Return ONLY valid JSON: {"subject": "...", "content": "..."} (leave subject empty "" unless channel is email)."""
 
 
+def _extract_json_payload(raw_text: str) -> Dict[str, str]:
+    text = raw_text.strip()
+    if "<think>" in text and "</think>" in text:
+        text = text.split("</think>", 1)[1].strip()
+    if text.startswith("```"):
+        parts = text.split("```")
+        if len(parts) >= 2:
+            text = parts[1]
+            if text.startswith("json"):
+                text = text[4:]
+            text = text.strip()
+    start = text.find("{")
+    end = text.rfind("}")
+    if start != -1 and end > start:
+        try:
+            parsed = json.loads(text[start : end + 1])
+            return {"subject": str(parsed.get("subject", "")), "content": str(parsed.get("content", "")).strip()}
+        except Exception:
+            pass
+    return {"subject": "", "content": text}
+
+
 async def generate_post_content(
     topic: str,
     pillar: str,
@@ -46,39 +68,41 @@ async def generate_post_content(
 
     nvidia_key = os.environ.get("NVIDIA_API_KEY", "").strip()
     nvidia_base = os.environ.get("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1").strip().rstrip("/")
-    nvidia_model = os.environ.get("NVIDIA_LLM_MODEL", "minimaxai/minimax-m3.1-flash").strip()
+    nvidia_model = os.environ.get("NVIDIA_LLM_MODEL", "qwen/qwen4-35b-a3b").strip()
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
 
     if nvidia_key:
-        try:
-            url = f"{nvidia_base}/chat/completions"
-            payload = {
-                "model": nvidia_model,
-                "messages": [
-                    {"role": "system", "content": BRAND_SYSTEM_PROMPT},
-                    {"role": "user", "content": user_prompt},
-                ],
-                "temperature": 0.7,
-                "max_tokens": 600,
-            }
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                r = await client.post(url, headers={"Authorization": f"Bearer {nvidia_key}"}, json=payload)
-                if r.status_code == 200:
-                    raw_text = r.json()["choices"][0]["message"]["content"].strip()
-                    if raw_text.startswith("```"):
-                        raw_text = raw_text.split("```", 2)[1]
-                        if raw_text.startswith("json"):
-                            raw_text = raw_text[4:]
-                        raw_text = raw_text.rsplit("```", 1)[0].strip()
-                    parsed = json.loads(raw_text)
-                    return {
-                        "subject": parsed.get("subject", ""),
-                        "content": parsed.get("content", "").strip(),
-                        "provider": f"nvidia/{nvidia_model}",
+        candidates = [nvidia_model]
+        if nvidia_model != "qwen/qwen4-35b-a3b":
+            candidates.append("qwen/qwen4-35b-a3b")
+        url = f"{nvidia_base}/chat/completions"
+        async with httpx.AsyncClient(timeout=40.0, trust_env=False) as client:
+            for model_id in candidates:
+                try:
+                    payload = {
+                        "model": model_id,
+                        "messages": [
+                            {"role": "system", "content": BRAND_SYSTEM_PROMPT},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                        "temperature": 0.7,
+                        "max_tokens": 1200,
                     }
-        except Exception:
-            pass
+                    r = await client.post(url, headers={"Authorization": f"Bearer {nvidia_key}"}, json=payload)
+                    if r.status_code == 200:
+                        msg = r.json()["choices"][0]["message"]
+                        raw_text = (msg.get("content") or "").strip()
+                        if raw_text:
+                            parsed = _extract_json_payload(raw_text)
+                            if parsed["content"]:
+                                return {
+                                    "subject": parsed["subject"],
+                                    "content": parsed["content"],
+                                    "provider": f"nvidia/{model_id}",
+                                }
+                except Exception:
+                    continue
 
     if gemini_key:
         try:
