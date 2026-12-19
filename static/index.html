@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Millet Mama — Marketing Autopilot</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-stone-950 text-stone-100 min-h-screen">
+  <header class="border-b border-stone-800 bg-stone-900/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 font-bold text-lg">🌾</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-semibold text-white">Millet Mama — Marketing Autopilot</h1>
+          <p class="text-xs text-stone-400" id="header-meta">Loading workspace...</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="switchTab('calendar')" id="tab-calendar" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-600 text-white">Calendar</button>
+        <button onclick="switchTab('generate')" id="tab-generate" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-800 text-stone-300 hover:bg-stone-700">Generate &amp; Schedule</button>
+        <button onclick="switchTab('queue')" id="tab-queue" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-800 text-stone-300 hover:bg-stone-700">Queue &amp; Logs</button>
+        <button onclick="switchTab('analytics')" id="tab-analytics" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-800 text-stone-300 hover:bg-stone-700">Analytics &amp; Channels</button>
+        <button onclick="runSchedulerNow()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white">Run Scheduler Now</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Alerts Banner -->
+    <div id="alerts-banner" class="hidden space-y-2"></div>
+
+    <!-- TAB 1: CALENDAR / MONTH AT A GLANCE -->
+    <section id="view-calendar" class="space-y-6">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-stone-900 border border-stone-800 rounded-xl p-4">
+          <div class="text-xs text-stone-400">Published</div>
+          <div class="text-2xl font-bold text-emerald-400 mt-1" id="stat-published">0</div>
+        </div>
+        <div class="bg-stone-900 border border-stone-800 rounded-xl p-4">
+          <div class="text-xs text-stone-400">Scheduled (Approved)</div>
+          <div class="text-2xl font-bold text-amber-300 mt-1" id="stat-approved">0</div>
+        </div>
+        <div class="bg-stone-900 border border-stone-800 rounded-xl p-4">
+          <div class="text-xs text-stone-400">Needs Review</div>
+          <div class="text-2xl font-bold text-sky-400 mt-1" id="stat-pending">0</div>
+        </div>
+        <div class="bg-stone-900 border border-stone-800 rounded-xl p-4">
+          <div class="text-xs text-stone-400">Failed / Retrying</div>
+          <div class="text-2xl font-bold text-rose-400 mt-1" id="stat-failed">0</div>
+        </div>
+      </div>
+
+      <div class="bg-stone-900 border border-stone-800 rounded-xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Content Schedule (This Week &amp; Month)</h2>
+          <div class="flex items-center gap-2">
+            <select id="cal-channel-filter" onchange="renderPosts()" class="bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-xs text-stone-200">
+              <option value="">All Channels</option>
+              <option value="telegram">Telegram</option>
+              <option value="discord">Discord</option>
+              <option value="email">Email</option>
+              <option value="linkedin">LinkedIn</option>
+              <option value="instagram">Instagram</option>
+            </select>
+            <button onclick="switchTab('generate')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-600 hover:bg-amber-500 text-white">+ New Post</button>
+          </div>
+        </div>
+        <div id="calendar-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GENERATE & SCHEDULE -->
+    <section id="view-generate" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="bg-stone-900 border border-stone-800 rounded-xl p-5 space-y-4">
+        <h2 class="text-sm font-semibold text-white uppercase tracking-wider">1. Add or Pick a Topic</h2>
+        <div class="space-y-2 border-b border-stone-800 pb-4">
+          <input id="new-topic-text" type="text" placeholder="Add new topic (e.g. Why ragi cookies pair with chai)" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-2 text-xs text-white" />
+          <div class="flex gap-2">
+            <select id="new-topic-pillar" class="flex-1 bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-xs text-stone-200"></select>
+            <button onclick="addTopic()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-700 hover:bg-stone-600 text-white">Add Topic</button>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs text-stone-400">Select Topic (30+ ideas)</label>
+          <select id="gen-topic-select" onchange="onTopicSelect()" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-2 text-xs text-white"></select>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs text-stone-400">Featured Product (Optional)</label>
+          <select id="gen-product-select" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-2 text-xs text-white">
+            <option value="">None / General</option>
+          </select>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs text-stone-400">Target Channels</label>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="flex items-center gap-2 bg-stone-950 p-2 rounded border border-stone-800"><input type="checkbox" class="gen-ch" value="telegram" checked /> Telegram</label>
+            <label class="flex items-center gap-2 bg-stone-950 p-2 rounded border border-stone-800"><input type="checkbox" class="gen-ch" value="discord" checked /> Discord</label>
+            <label class="flex items-center gap-2 bg-stone-950 p-2 rounded border border-stone-800"><input type="checkbox" class="gen-ch" value="linkedin" /> LinkedIn</label>
+            <label class="flex items-center gap-2 bg-stone-950 p-2 rounded border border-stone-800"><input type="checkbox" class="gen-ch" value="email" /> Email</label>
+            <label class="flex items-center gap-2 bg-stone-950 p-2 rounded border border-stone-800"><input type="checkbox" class="gen-ch" value="instagram" /> Instagram</label>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs text-stone-400">Schedule For (IST)</label>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setScheduleOffset(1)" class="text-[11px] px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-amber-300">+1m</button>
+              <button type="button" onclick="setScheduleOffset(10)" class="text-[11px] px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-amber-300">+10m</button>
+            </div>
+          </div>
+          <input id="gen-schedule" type="datetime-local" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-2 text-xs text-white" />
+        </div>
+        <button onclick="generatePosts()" class="w-full py-2.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white">Generate On-Brand Content</button>
+      </div>
+
+      <div class="lg:col-span-2 bg-stone-900 border border-stone-800 rounded-xl p-5 space-y-4">
+        <h2 class="text-sm font-semibold text-white uppercase tracking-wider">2. Generated Drafts &amp; Brand Guardrails</h2>
+        <div id="gen-results" class="space-y-4 text-xs text-stone-400">Select a topic and click Generate to create channel-tailored drafts checked against <code>brand_voice.md</code>.</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: QUEUE & LOGS -->
+    <section id="view-queue" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-stone-900 border border-stone-800 rounded-xl p-5 space-y-4">
+        <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Approval &amp; Retry Queue</h2>
+        <div id="queue-list" class="space-y-3"></div>
+      </div>
+      <div class="bg-stone-900 border border-stone-800 rounded-xl p-5 space-y-4">
+        <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Publish Execution Logs</h2>
+        <div id="logs-list" class="space-y-2 text-xs font-mono max-h-[540px] overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ANALYTICS & CHANNELS -->
+    <section id="view-analytics" class="hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-stone-900 border border-stone-800 rounded-xl p-4">
+          <div class="text-xs text-stone-400">Total Impressions</div>
+          <div class="text-2xl font-bold text-white mt-1" id="an-imp">0</div>
+        </div>
+        <div class="bg-stone-900 border border-stone-800 rounded-xl p-4">
+          <div class="text-xs text-stone-400">Total Likes / Reactions</div>
+          <div class="text-2xl font-bold text-amber-300 mt-1" id="an-likes">0</div>
+        </div>
+        <div class="bg-stone-900 border border-stone-800 rounded-xl p-4">
+          <div class="text-xs text-stone-400">Total Link Clicks</div>
+          <div class="text-2xl font-bold text-emerald-400 mt-1" id="an-clicks">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-stone-900 border border-stone-800 rounded-xl p-5 space-y-3">
+          <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Content Pillar Mix vs. Target</h2>
+          <div id="pillar-mix" class="space-y-2 text-xs"></div>
+        </div>
+        <div class="bg-stone-900 border border-stone-800 rounded-xl p-5 space-y-3">
+          <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Channel APIs &amp; Failure Simulation</h2>
+          <div id="channel-settings" class="space-y-3 text-xs"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let bootstrapData = null;
+    let allPosts = [];
+    let analyticsData = null;
+
+    function setScheduleOffset(mins) {
+      const d = new Date(Date.now() + mins * 60000);
+      const pad = n => String(n).padStart(2, '0');
+      const local = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      document.getElementById('gen-schedule').value = local;
+    }
+
+    function switchTab(name) {
+      ['calendar', 'generate', 'queue', 'analytics'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== name);
+        document.getElementById('tab-' + t).className = t === name
+          ? 'px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-600 text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-800 text-stone-300 hover:bg-stone-700';
+      });
+      refreshAll();
+    }
+
+    async function refreshAll() {
+      const [bRes, pRes, aRes] = await Promise.all([
+        fetch('/api/bootstrap'),
+        fetch('/api/posts'),
+        fetch('/api/analytics'),
+      ]);
+      bootstrapData = await bRes.json();
+      allPosts = (await pRes.json()).posts;
+      analyticsData = await aRes.json();
+
+      document.getElementById('header-meta').textContent =
+        `AI: ${bootstrapData.ai_provider} • ${allPosts.length} posts • ${bootstrapData.topics.length} topics`;
+
+      renderBootstrap();
+      renderPosts();
+      renderAnalytics();
+    }
+
+    function renderBootstrap() {
+      const pSel = document.getElementById('new-topic-pillar');
+      if (!pSel.options.length) {
+        pSel.innerHTML = bootstrapData.pillars.map(p => `<option value="${p.pillar}">${p.pillar} (${p.share_of_posts})</option>`).join('');
+      }
+      const tSel = document.getElementById('gen-topic-select');
+      const curT = tSel.value;
+      tSel.innerHTML = bootstrapData.topics.map(t => `<option value="${t.topic_id}" data-pillar="${t.pillar}">[${t.pillar}] ${t.topic}</option>`).join('');
+      if (curT) tSel.value = curT;
+
+      const prodSel = document.getElementById('gen-product-select');
+      if (prodSel.options.length <= 1) {
+        prodSel.innerHTML = '<option value="">None / General</option>' +
+          bootstrapData.products.map(p => `<option value="${p.sku}">${p.name} (₹${p.price_inr})</option>`).join('');
+      }
+
+      document.getElementById('channel-settings').innerHTML = bootstrapData.channels.map(ch => `
+        <div class="p-3 rounded-lg bg-stone-950 border border-stone-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-semibold text-white">${ch.display_name}</div>
+            <div class="text-[11px] ${ch.configured ? 'text-emerald-400' : 'text-stone-500'}">${ch.configured ? 'API Key/Webhook Configured' : 'Env var not set (will fail if published)'}</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <label class="flex items-center gap-1.5 text-stone-300">
+              <input type="checkbox" ${ch.auto_approve_low_risk ? 'checked' : ''} onchange="updateChannel('${ch.channel}', {auto_approve_low_risk: this.checked})" />
+              Auto-approve low-risk
+            </label>
+            <select onchange="updateChannel('${ch.channel}', {simulate_error: this.value})" class="bg-stone-900 border border-stone-700 rounded px-2 py-1 text-[11px] text-stone-200">
+              <option value="" ${!ch.simulate_error ? 'selected' : ''}>Normal Mode</option>
+              <option value="401_TOKEN_EXPIRED" ${ch.simulate_error === '401_TOKEN_EXPIRED' ? 'selected' : ''}>Simulate 401 Token Expired</option>
+              <option value="503_PLATFORM_ERROR" ${ch.simulate_error === '503_PLATFORM_ERROR' ? 'selected' : ''}>Simulate 503 Platform Error</option>
+            </select>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPosts() {
+      const chFilter = document.getElementById('cal-channel-filter').value;
+      const st = analyticsData.by_status || {};
+      document.getElementById('stat-published').textContent = st.PUBLISHED || 0;
+      document.getElementById('stat-approved').textContent = st.APPROVED || 0;
+      document.getElementById('stat-pending').textContent = st.PENDING_APPROVAL || 0;
+      document.getElementById('stat-failed').textContent = (st.FAILED || 0) + (st.RETRY_WAIT || 0);
+
+      const badge = {
+        PUBLISHED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        APPROVED: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        PENDING_APPROVAL: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        RETRY_WAIT: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+        FAILED: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+      };
+
+      const filtered = allPosts.filter(p => !chFilter || p.channel === chFilter);
+      document.getElementById('calendar-list').innerHTML = filtered.map(p => `
+        <div class="p-4 rounded-xl bg-stone-950 border border-stone-800 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-2 py-0.5 rounded border font-semibold text-[10px] ${badge[p.status] || ''}">${p.status}</span>
+              <span class="uppercase font-mono text-amber-300">${p.channel}</span>
+              <span class="text-stone-400">• ${p.pillar}</span>
+              ${p.auto_approved ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-stone-300">Auto-Approved</span>' : ''}
+            </div>
+            <div class="text-xs text-stone-400">Scheduled: <span class="text-stone-200">${p.scheduled_for.replace('T', ' ')}</span></div>
+          </div>
+          ${p.subject ? `<div class="text-xs font-semibold text-white">Subject: ${p.subject}</div>` : ''}
+          <p class="text-xs text-stone-300 whitespace-pre-line">${p.content}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-stone-400">
+            <div>
+              ${p.external_post_id ? `<span class="text-emerald-400">Published ID: ${p.external_post_id}</span>` : ''}
+              ${p.last_error ? `<span class="text-rose-400">Error: ${p.last_error}</span>` : ''}
+            </div>
+            <div class="flex gap-2">
+              ${p.status === 'PENDING_APPROVAL' ? `<button onclick="approvePost(${p.id})" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white">Approve</button>` : ''}
+              ${p.status === 'FAILED' ? `<button onclick="retryPost(${p.id})" class="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white">Retry</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('') || '<div class="text-xs text-stone-500">No posts match this filter.</div>';
+
+      const queuePosts = allPosts.filter(p => ['PENDING_APPROVAL', 'FAILED', 'RETRY_WAIT'].includes(p.status));
+      document.getElementById('queue-list').innerHTML = queuePosts.map(p => `
+        <div class="p-3 rounded-lg bg-stone-950 border border-stone-800 space-y-2 text-xs">
+          <div class="flex justify-between">
+            <span class="font-semibold text-white uppercase">${p.channel} • #${p.id}</span>
+            <span class="px-2 py-0.5 rounded border text-[10px] ${badge[p.status] || ''}">${p.status}</span>
+          </div>
+          <textarea id="edit-content-${p.id}" rows="3" class="w-full bg-stone-900 border border-stone-700 rounded p-2 text-xs text-stone-200">${p.content}</textarea>
+          ${p.last_error ? `<div class="text-rose-400">${p.last_error}</div>` : ''}
+          <div class="flex gap-2">
+            <button onclick="saveEdit(${p.id})" class="px-2.5 py-1 rounded bg-stone-700 hover:bg-stone-600 text-white">Save Edit</button>
+            <button onclick="approvePost(${p.id})" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white">Approve &amp; Schedule</button>
+          </div>
+        </div>
+      `).join('') || '<div class="text-xs text-stone-500">Queue is clear!</div>';
+    }
+
+    function renderAnalytics() {
+      document.getElementById('an-imp').textContent = analyticsData.total_impressions.toLocaleString();
+      document.getElementById('an-likes').textContent = analyticsData.total_likes.toLocaleString();
+      document.getElementById('an-clicks').textContent = analyticsData.total_clicks.toLocaleString();
+
+      document.getElementById('pillar-mix').innerHTML = analyticsData.pillar_mix.map(m => `
+        <div class="p-2.5 rounded bg-stone-950 border border-stone-800 flex justify-between items-center">
+          <span class="text-stone-200">${m.pillar}</span>
+          <span class="text-amber-300">${m.actual_count} posts (${m.actual_pct}% vs target ${m.target_share})</span>
+        </div>
+      `).join('');
+
+      document.getElementById('logs-list').innerHTML = analyticsData.recent_logs.map(l => `
+        <div class="p-2 rounded bg-stone-950 border border-stone-800">
+          <span class="${l.status === 'SUCCESS' ? 'text-emerald-400' : 'text-rose-400'}">[${l.status}]</span>
+          Post #${l.post_id} (${l.channel}, attempt ${l.attempt}) • HTTP ${l.http_status} — ${l.message}
+        </div>
+      `).join('') || '<div class="text-stone-500">No publish logs yet.</div>';
+
+      const unresolved = (analyticsData.alerts || []).filter(a => !a.resolved);
+      const banner = document.getElementById('alerts-banner');
+      if (unresolved.length) {
+        banner.classList.remove('hidden');
+        banner.innerHTML = unresolved.map(a => `
+          <div class="p-3 rounded-xl bg-rose-950/60 border border-rose-700 flex items-center justify-between gap-3 text-xs">
+            <div><strong class="text-rose-200">⚠️ ${a.title}:</strong> <span class="text-rose-100">${a.message}</span></div>
+            <button onclick="resolveAlert(${a.id})" class="px-2.5 py-1 rounded bg-rose-800 hover:bg-rose-700 text-white shrink-0">Dismiss</button>
+          </div>
+        `).join('');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    async function addTopic() {
+      const topic = document.getElementById('new-topic-text').value.trim();
+      const pillar = document.getElementById('new-topic-pillar').value;
+      if (!topic) return;
+      await fetch('/api/topics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pillar, topic }),
+      });
+      document.getElementById('new-topic-text').value = '';
+      await refreshAll();
+    }
+
+    async function generatePosts() {
+      const sel = document.getElementById('gen-topic-select');
+      const opt = sel.options[sel.selectedIndex];
+      const topic_id = sel.value;
+      const pillar = opt.getAttribute('data-pillar');
+      const topic = opt.textContent.replace(/^\[.*?\]\s*/, '');
+      const product_sku = document.getElementById('gen-product-select').value || null;
+      const channels = Array.from(document.querySelectorAll('.gen-ch:checked')).map(c => c.value);
+      const schedVal = document.getElementById('gen-schedule').value;
+      const scheduled_for = schedVal ? schedVal + ':00+05:30' : new Date(Date.now() + 600000).toISOString();
+
+      if (!channels.length) return alert('Select at least one channel.');
+      document.getElementById('gen-results').innerHTML = '<div class="text-amber-300">Generating on-brand content & checking brand_voice.md guardrails...</div>';
+
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic_id, topic, pillar, channels, product_sku, scheduled_for }),
+      });
+      const data = await res.json();
+      document.getElementById('gen-results').innerHTML = data.created.map(p => {
+        const g = JSON.parse(p.guardrail_issues_json);
+        return `
+          <div class="p-4 rounded-xl bg-stone-950 border border-stone-800 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="uppercase font-semibold text-amber-300">${p.channel} (${p.provider})</span>
+              <span class="text-[11px] ${g.passed ? 'text-emerald-400' : 'text-rose-400'}">${g.passed ? '✓ Guardrails Passed' : '✗ Blocked'} • Risk: ${p.risk_level} • Status: ${p.status}</span>
+            </div>
+            ${p.subject ? `<div class="font-semibold text-white">Subject: ${p.subject}</div>` : ''}
+            <p class="text-stone-200 whitespace-pre-line">${p.content}</p>
+            ${g.warnings.length ? `<div class="text-amber-400">Warnings: ${g.warnings.join('; ')}</div>` : ''}
+            ${g.hard_violations.length ? `<div class="text-rose-400">Violations: ${g.hard_violations.join('; ')}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      await refreshAll();
+    }
+
+    async function saveEdit(id) {
+      const content = document.getElementById('edit-content-' + id).value;
+      await fetch(`/api/posts/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content }),
+      });
+      await refreshAll();
+    }
+
+    async function approvePost(id) {
+      const res = await fetch(`/api/posts/${id}/approve`, { method: 'POST' });
+      if (!res.ok) alert('Blocked: ' + (await res.json()).detail);
+      await refreshAll();
+    }
+
+    async function retryPost(id) {
+      await fetch(`/api/posts/${id}/retry`, { method: 'POST' });
+      await refreshAll();
+    }
+
+    async function updateChannel(ch, patch) {
+      await fetch(`/api/channels/${ch}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+      await refreshAll();
+    }
+
+    async function runSchedulerNow() {
+      await fetch('/api/scheduler/tick', { method: 'POST' });
+      await refreshAll();
+    }
+
+    async function resolveAlert(id) {
+      await fetch(`/api/alerts/${id}/resolve`, { method: 'POST' });
+      await refreshAll();
+    }
+
+    setScheduleOffset(10);
+    refreshAll();
+    setInterval(refreshAll, 15000);
+  </script>
+</body>
+</html>
